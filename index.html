@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FR & SR - General Rules Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom CSS for fade-in animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        /* Hide arrows from number input */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div class="text-center mb-6">
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-800">FR & SR - General Rules Quiz</h1>
+        <h2 id="quiz-subtitle" class="text-lg text-gray-600 mt-2">Complete 230 Questions - Exam Preparation Tool</h2>
+    </div>
+
+    <div id="quiz-container" class="bg-white w-full max-w-3xl rounded-2xl shadow-lg p-6 md:p-8 transition-all duration-300">
+        <!-- Quiz Header -->
+        <div id="quiz-header" class="border-b pb-4 mb-4">
+            <div class="flex justify-between items-center mb-4">
+                <p class="text-lg font-semibold">Score: <span id="score" class="text-indigo-600">0</span></p>
+                <button id="reset-score-btn" class="bg-red-500 hover:bg-red-600 text-white text-sm font-medium py-2 px-4 rounded-lg transition-colors">Reset Score</button>
+            </div>
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-4">
+                <p class="text-sm text-gray-600">Question <span id="question-number" class="font-bold">1</span> of <span id="total-questions" class="font-bold">230</span></p>
+                <div class="flex items-center gap-2">
+                    <label for="jump-input" class="text-sm text-gray-600">Jump to:</label>
+                    <input type="number" id="jump-input" class="border-gray-300 border rounded-md w-20 text-center py-1">
+                    <button id="jump-btn" class="bg-gray-200 hover:bg-gray-300 text-gray-700 text-sm font-medium py-1 px-3 rounded-lg transition-colors">Go</button>
+                </div>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-xl font-semibold text-gray-800 mb-6"></h2>
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+            <p id="feedback-message" class="mt-4 text-center font-medium h-6"></p>
+            <div id="navigation-buttons" class="mt-6 flex justify-between items-center">
+                <button id="prev-btn" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed">← Previous</button>
+                <div id="next-btn-container" class="hidden">
+                     <button id="next-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg transition-colors">Next →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Quiz Completed!</h2>
+            <p id="final-score" class="text-xl mb-6">Your final score is: <span class="font-bold text-indigo-600"></span></p>
+            <button id="restart-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-lg transition-colors">Restart Quiz</button>
+        </div>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const quizData = [
+      { question: "When did the Fundamental Rules come into force to all Government servants?", options: ["15-8-1947", "1-1-1922", "20-6-1960", "26-1-1950"], answer: "1-1-1922" },
+      { question: "The Fundamental Rules became applicable to Defence Accounts Department personnel with effect from-", options: ["1-7-1976", "1-4-1976", "1-4-1972", "31-12-2003"], answer: "1-4-1976" },
+      { question: "What are the matters for which powers cannot be re-delegated by the administrative ministries to the subordinate authorities under FR?", options: ["Creation of posts", "Write-off of losses.", "Re-appropriation exceeding 10% of the original budget provision by electronic form", "All the above"], answer: "All the above" },
+      { question: "Who has the powers of interpreting the Fundamental Rules?", options: ["C and AG", "President of India", "Ministry of Finance", "Prime Minister of India"], answer: "President of India" },
+      { question: "Which Allowance cannot be treated as a Compensatory Allowance?", options: ["Special Compensatory Allowance", "Bad Climate Allowance", "Project Allowance", "Sumptuary Allowance"], answer: "Sumptuary Allowance" },
+      { question: "Fill up the blank with a correct word from the options given below: Lien means the ________ of a Government servant to hold a post to which he has been appointed on a regular basis.", options: ["Post", "Designation", "Title", "Position"], answer: "Title" },
+      { question: "Foreign service means service in which a Government servant receives his pay with the sanction of the Government from-", options: ["The Consolidated Fund of India", "The Consolidated Fund of a State", "The Consolidated Fund of Union Territory", "Any source other than the above"], answer: "Any source other than the above" },
+      { question: "A Government servant retains a Lien acquired on a post during", options: ["Suspension", "Foreign service", "The period of leave", "All the above"], answer: "All the above" },
+      { question: "A Lien of a Government servant to a post shall not be retained when-", options: ["he proceeds on immediate absorption outside his cadre", "on deputation beyond the maximum period", "Both (a) and (b)", "Neither (a) nor (b)"], answer: "Both (a) and (b)" },
+      { question: "Of the following, specify the post which is eligible to get Non-Practising Allowance?", options: ["Paramedical Staff", "Medical Staff of Central Central Services other than CGHS Services", "Nursing Staff", "Pharmacist"], answer: "Medical Staff of Central Central Services other than CGHS Services" },
+      { question: "Which of the periods mentioned below are treated as duty?", options: ["Period of training before appointment to Group 'C' and Group 'D'", "Treatment of enforced halts", "Attending Departmental examinations", "All the above"], answer: "All the above" },
+      { question: "The salary of a Government servant who is in foreign service is paid from-", options: ["The Consolidated Fund of India", "Foreign employer with the sanction of the Government", "The Consolidated Fund of a State", "The Consolidated Fund of a Union Territory"], answer: "Foreign employer with the sanction of the Government" },
+      { question: "Substantive Pay does not include-", options: ["Special Pay", "Personal Pay", "Emoluments", "All the above"], answer: "All the above" },
+      { question: "A Medical Officer of a Central Government department is drawing a Basic Pay in Level 10 at 67,000 during April, 2017. What is his quantum of NPA for that month?", options: ["16,750", "13,400", "10,050", "8,040"], answer: "16,750" },
+      { question: "What is the maximum period of retention of lien when appointed to another Central Government Office/State Government in normal course?", options: ["4 years", "2 year", "5 years", "6 years"], answer: "2 year" },
+      { question: "A Government servant drawing pay of 53,600 was transferred from Level 7 to Level 6 on 1-4-2016 at his own request. Fix his pay in Level 6.", options: ["53,600", "52,000", "55,200", "50,000"], answer: "53,600" },
+      { question: "Mr. 'X' holding a post in Level 9 and drawing pay of 71,300 on 1-2-2017 was transferred to Level 8 at his own request on 15-4-2017. What will his pay be in Level 8?", options: ["72,100", "68,300", "70,000 + 1,300 PP", "74,300"], answer: "70,000 + 1,300 PP" },
+      { question: "Indicate the Rule under which a Government servant may be required to subscribe to a provident fund-", options: ["FR 14-B", "FR 16", "FR 14-A", "FR 11"], answer: "FR 16" },
+      { question: "What are the disabilities to a Government servant when interruption or break in service occurs under FR 17-A?", options: ["Quasi-permanency", "Leave Travel Concession", "Eligibility for appearing in departmental examinations, for which a minimum period of continuous service is required", "All the above"], answer: "All the above" },
+      { question: "Who has the power to condone the unauthorized absence under FR 17-A?", options: ["Controlling Officer", "Appointing Authority", "Head of the Department", "Head of the Office"], answer: "Appointing Authority" },
+      { question: "Under which Rule is pay fixation done when a Government servant is promoted from one post to another post involving higher responsibilities?", options: ["FR 21", "FR 22 (I) (a) (1)", "FR 19", "FR20L"], answer: "FR 22 (I) (a) (1)" },
+      { question: "A Government servant drawing pay of 66,000 in Level 8 was promoted to Level 9 on 1-3-2017 to a post involving higher responsibility. Fix his pay in Level 9.", options: ["68,000", "67,200", "66,000", "69,200"], answer: "69,200" },
+      { question: "Mr. 'X' drawing pay of 60,400 in Level 7 was promoted to a post involving higher responsibilities in Level 8 on 10-4-2017. Fix his pay.", options: ["64,100", "62,200", "66,000", "60,400"], answer: "62,200" },
+      { question: "An Assistant Accounts Officer drawing pay of 70,000 in Level 8 was promoted as Accounts Officer in Level 9 on 1-5-2017 on officiating basis. Subsequently he was reverted to lower post as AAO on 1-8-2017. What is his pay on 1-8-2017 on reversion?", options: ["72,100", "70,000", "73,400", "71,300"], answer: "72,100" },
+      { question: "A Government servant drawing pay at 35,900 in Level 5 was promoted to a higher post in Level 6 on 1-4-2016. When will he be entitled to his next increment?", options: ["1-7-2016", "1-4-2017", "1-1-2017", "1-7-2017"], answer: "1-1-2017" },
+      { question: "Mr. 'A', a Central Government employee is drawing pay at 34,300 in Level 4 from 1-7-2016. He was awarded a punishment by withholding of one increment falling due on 1-7-2017 for two years, without cumulative effect. The punishment will not have the effect of postponing his future increments. Fix his pay on completion of punishment.", options: ["34,300", "38,600", "35,300", "37,500"], answer: "37,500" },
+      { question: "An LDC in the pay Level 4 is drawing a pay of 28,700 from 1-7-2016. He was awarded a punishment of one increment falling due on 1-7-2017 for a period of two years with cumulative effect. The punishment will have the effect of postponing his future increments. Fix his pay on completion of his punishment.", options: ["30,500", "32,300", "29,600", "31,400"], answer: "29,600" },
+      { question: "Which of the following conditions does not constitute an anomaly for stepping up of pay of senior on drawing less pay than his junior?", options: ["Both the junior and senior should belong to the same cadre", "The scales of pay of the lower and higher posts are identical", "Junior Officer was drawing more pay than the senior officer by virtue of any advance increments granted to him", "The anomaly should be directly as a result of application of FR 22-C [ now FR 22 (I) (a) (1)]"], answer: "Junior Officer was drawing more pay than the senior officer by virtue of any advance increments granted to him" },
+      { question: "Which of the following periods will not be counted for the purpose of increment?", options: ["All kinds of duty", "Joining Time", "EXOL Without MC for more than six months", "Foreign service"], answer: "EXOL Without MC for more than six months" },
+      { question: "Who is competent to issue a certificate under FR 26 (b) (ii) in case of an official officiating in a higher post for the leave periods excluding EXOL?", options: ["Leave Sanctioning Authority", "Competent Authority", "Appointing Authority", "Head of Office"], answer: "Appointing Authority" },
+      { question: "From when will all kinds of leave excluding EXOL without Medical Certificate count for increment?", options: ["22-1-1963", "1-4-1976", "1-4-1972", "22-10-1963"], answer: "22-10-1963" },
+      { question: "Which of the following does not qualify for grant of honorarium to a Government servant?", options: ["The work should be special and of an occasional or intermittent nature", "A temporary increase in work", "The work should be either laborious or of such special merit", "The work should be undertaken with the prior consent of the Government"], answer: "A temporary increase in work" },
+      { question: "A Government servant was transferred from Station 'A' to 'B', relieved on 28-6-2017 F/N and joined duty in Station 'B' after availing 10 days Joining Time on 8-7-2017. His increment was due on 1-7-2017. When will the benefit of increment be admissible?", options: ["1-7-2017", "1-8-2017", "17-7-2017", "8-7-2017"], answer: "8-7-2017" },
+      { question: "When can an LDC be considered for promotion to a higher post?", options: ["After 3 years", "After passing Typing Test or After 10 years getting exemption", "After 5 years", "After 10 years"], answer: "After passing Typing Test or After 10 years getting exemption" },
+      { question: "Who is competent to grant Advance Increment?", options: ["Authorities competent to create a post (Permanent / Temporary)", "Head of the Office", "Head of the Department", "Finance Secretary"], answer: "Authorities competent to create a post (Permanent / Temporary)" },
+      { question: "Identify the cases for which powers under FR 27 are not to be invoked for grant of premature increments?", options: ["As reward for meritorious work", "In disregard of the advice given by the Ministry of Finance in any individual case for fixation of pay", "In disregard of the normal rules governing fixation of pay except in cases hardship or where the circumstances are unusual", "All the above"], answer: "All the above" },
+      { question: "How is the advance increment granted to Stenographers of subordinate offices on qualifying speed test in shorthand at 100/120 w.p.m. treated for the purpose of pay fixation?", options: ["Treated as pay for all purposes", "Treated as a separate element", "Treated for a specified period", "Granted separate element till change to the next cadre"], answer: "Treated as pay for all purposes" },
+      { question: "How many additional increments (qualification pay) are granted to Nursing Staff possessing qualifications like B.Sc. (Hons.) Nursing, B.Sc. Nursing, B,Sc. Nursing / Post Basic / Post Certificate and M.Sc. Nursing?", options: ["2 increments", "3 increments", "4 increments", "6 increments"], answer: "2 increments" },
+      { question: "Match the following from A to B", options: ["(i)-2, (ii)-4, (iii)-1, (iv)-3", "(i)-1, (ii)-3, (iii)-2, (iv)-4", "(i)-3, (ii)-1, (iii)-4, (iv)-2", "(i)-4, (ii)-1, (iii)-2, (iv)-3"], answer: "(i)-2, (ii)-4, (iii)-1, (iv)-3" },
+      { question: "A Government servant drawing pay at 46,200 in Level 6 from 1-2-2017 was promoted to Level 7 involving higher responsibilities on 1-5-2017. Fix his pay on 1-5-2017 in Level 7.", options: ["49,000", "47,600", "46,200", "50,500"], answer: "47,600" },
+      { question: "Where should the Medical Certificates of Fitness produced on first appointment be kept after making the necessary entry?", options: ["In safe custody along with other documents connected with service", "Service Book of the Official", "APAR of the Official", "Separate Guard Book"], answer: "Service Book of the Official" },
+      { question: "Powers of the President have been delegated to administrative ministries to authorize the drawal of pay and allowances in relaxation of FR 10. for a period not exceeding ________ months in respect of fresh appointment to Government service without medical certificate of health.", options: ["Six", "Four", "Eight", "Two"], answer: "Two" },
+      { question: "When was the incentive scheme of advance increments for acquiring professional qualifications, viz., AICA, ICWA, etc., been replaced by one-time lumpsum incentive?", options: ["1-1-1995", "31-1-1995", "1-1-1996", "1-4-1996"], answer: "31-1-1995" },
+      { question: "The scheme of granting advance increment to Senior Auditors / Senior Accountants in IA and AD for qualifying in the Incentive Examination was introduced from", options: ["April, 1991", "January, 1992", "April, 1990", "July, 1992"], answer: "April, 1990" },
+      { question: "Whose special orders are necessary for regulation of pay in case a Government servant's promotion or appointment is found to be erroneous?", options: ["President of India", "Appointing Authority", "Head of the Department", "Concerned Ministry"], answer: "President of India" },
+      { question: "What are the elements to be taken into account for the purpose of assessment of licence fee of a Government residence?", options: ["Sanitary fittings", "Water supply", "Electric Installations and fittings", "All the above"], answer: "All the above" },
+      { question: "A Government servant holding a post in the pay Level 10 was formally appointed from 1-3-2017 to hold additional charge of another post in the same office in the same cadre as a temporary measure for three months. What is his entitlement for the period of his additional charge?", options: ["25% of additional pay", "Honorarium of 1,000 per month", "A lumpsum of 500 per month", "No additional pay / remuneration"], answer: "No additional pay / remuneration" },
+      { question: "Which Fundamental Rule imposes a restriction on a Government servant, whose duties involve carrying out scientific or technical research, from applying for a patent for an invention made him?", options: ["FR 48", "FR 48-A", "FR 49", "FR 50"], answer: "FR 48-A" },
+      { question: "Whose concurrence is necessary for a Government servant, holding charge of another post for a period exceeding three months, to obtain payment of the additional post?", options: ["Head of the Department", "Department of Personnel and Training", "Finance Ministry", "Concerned Ministry"], answer: "Department of Personnel and Training" },
+      { question: "An Assistant Chief Accounts Officer (Group 'A') drawing pay of 73,200 in the pay Level 10 is formally appointed to hold charge of Chief Accounts Officer, a higher Group 'A' post for the period from 1-3-2017 to 30-4-2017. Fix his pay on 1-3-2017 in the CAO cadre.", options: ["75,400", "74,000", "76,200", "78,500"], answer: "76,200" },
+      { question: "An AAO was appointed to hold full additional charge of vacant post of another AAO for two months in the same office. To which of the following pay is he eligible for that", options: ["Special pay of 1,000", "Honorarium of 1,500", "Additional pay", "Not eligible for all the above"], answer: "Not eligible for all the above" },
+      { question: "A Central Government officer was asked to hold the additional charge of a higher post in a PSU. Can he avail all the facilities in the PSUs?", options: ["Yes, all facilities as available in PSU", "Excess money to meet their financial obligations", "Can avail additional pay for additional charge in PSU", "Cannot avail facilities in PSU"], answer: "Cannot avail facilities in PSU" },
+      { question: "A Government servant was awarded punishment under Rule 14 of CCS (CCA) Rules. During the currency of the punishment, he was asked to hold additional charge of another higher post for two months. Is the additional charge given to the charged officer in order?", options: ["No bar in giving additional charge", "A person facing disciplinary proceedings is not eligible for holding additional charge", "Additional charge can be given for a lower post", "Additional charge can be given for a maximum period of one month only"], answer: "A person facing disciplinary proceedings is not eligible for holding additional charge" },
+      { question: "Whose previous approval is necessary for a Government servant deputed out of India on deputation?", options: ["External Affairs Ministry", "Central Government", "Home Ministry", "Finance Ministry"], answer: "Central Government" },
+      { question: "Who can sanction the drawal of the same pay drawn by a Government servant when temporarily deputed for duty out of of India?", options: ["Respective Ministry", "Finance Ministry", "External Affairs Ministry", "President of India"], answer: "President of India" },
+      { question: "What is the pay allowed to a Government servant on deputation out of India?", options: ["Same pay drawn on duty in India at the time of deputation", "Same pay drawn in India in foreign currency", "50% pay drawn plus deputation allowance", "Double the rate of pay drawn in India"], answer: "Same pay drawn on duty in India at the time of deputation" },
+      { question: "Will the period of deputation out of India count for increment?", options: ["Counts for increment", "Not counted for increment", "Period of deputation within India will only count for increment", "Counts for increment subject to special sanction of President"], answer: "Counts for increment" },
+      { question: "An Officer drawing pay at 2,05,100 from 1-1-2017 in the Pay Level 15 in the Pay Matrix was deputed out of India for a period of five months from 1-1-2017 to 30-6-2017. Determine his pay during the period of deputation out of India-", options: ["2,05,400", "2,05,100", "2,11,300", "2,11,600"], answer: "2,05,100" },
+      { question: "How many years should be completed for Officers of Central Government to be eligible for Foreign service?", options: ["6 years", "10 years", "9 years", "12 years"], answer: "9 years" },
+      { question: "What is the maximum tenure allowed at a stretch for appointment of a Central Government Officer on deputation to International organizations?", options: ["6 years", "8 years", "4 years", "5 years"], answer: "5 years" },
+      { question: "What is the mandatory 'Cooling Off' period required after every period of deputation and foreign service in respect of Joint Secretary and below level officers?", options: ["3 years", "5 years", "2 years", "1 year"], answer: "3 years" },
+      { question: "The total period of Foreign service in International organizations and Autonomous Bodies, Trusts, etc. not controlled by the Government or a private body shall not exceed a maximum of ________ years in the entire service.", options: ["10", "7", "5", "4"], answer: "7" },
+      { question: "What type of work is not covered under grant of honorarium?", options: ["Calculation of Income Tax", "Preparation of bills for D.A. arrears", "Convening of DPCs for confirmation, promotion, etc.", "All the above"], answer: "All the above" },
+      { question: "What is the rate of honorarium to MTS/Group 'D' Officials when appointed to work as Despatch Driver for a short period in the absence of Despatch Driver?", options: ["30 per day", "50 per day", "10 per day", "40 per day"], answer: "10 per day" },
+      { question: "What is the rate of honorarium for MTS/Group 'D' Officials when appointed to work as Staff Car Driver for a short period in the absence of Staff Car Driver?", options: ["20 per day", "80 per day", "60 per day", "50 per day"], answer: "20 per day" },
+      { question: "Match List-A with List-B and select the correct option given below-", options: ["(i)-3, (ii)-1, (iii)-2", "(i)-1, (ii)-3, (iii)-2", "(i)-3, (ii)-2, (iii)-1", "(i)-2, (ii)-1, (iii)-3"], answer: "(i)-3, (ii)-1, (iii)-2" },
+      { question: "What is the rate of honorarium for translation from Regional language to Hindi/English and vice versa in respect of ordinary material?", options: ["150 per thousand words", "120 per thousand words", "75 per thousand words", "50 per thousand words"], answer: "120 per thousand words" },
+      { question: "What is the rate of honorarium prescribed for translation from regional language to Hindi/English and vice versa in respect of technical material including codes and manuals?", options: ["150 per thousand words", "130 per thousand words", "100 per thousand words", "50 per thousand words"], answer: "130 per thousand words" },
+      { question: "Match List-1 with List-2 and select the correct amount of honorarium using the options given below-", options: ["(i)-2, (ii)-3, (iii)-1", "(i)-3, (ii)-2, (iii)-1", "(i)-1, (ii)-2, (iii)-3", "(i)-2, (ii)-1, (iii)-3"], answer: "(i)-2, (ii)-3, (iii)-1" },
+      { question: "What is the rate of honorarium paid to Master Trainers and Recognized Trainers for conducting courses under Trainer Development Programme sponsored by the Department of Personnel and Training for up to 4 weeks period?", options: ["12,500", "10,000", "7,500", "2,500"], answer: "12,500" },
+      { question: "What is the rate of honorarium paid to Master Trainers for Trainer Development Programme sponsored by Department of Personnel and Training for up to 4 weeks programme?", options: ["5,000", "3,000", "7,500", "10,000"], answer: "5,000" },
+      { question: "What is the rate of honorarium paid to AAO for annual closing of 100 GPF accounts for the year 2016-17?", options: ["460", "660", "560", "500"], answer: "560" },
+      { question: "What is the rate of honorarium for calculation of interest for 100 CPF accounts for the year 2016-2017?", options: ["43.20", "59.20", "25.60", "35.20"], answer: "59.20" },
+      { question: "What is the minimum rate of honorarium per case in respect of an Inquiry Officer serving part-time for departmental proceedings?", options: ["5,000", "3,000", "1,000", "1,500"], answer: "5,000" },
+      { question: "What is the maximum rate of Transport Allowance per case paid to an Inquiry Officer (retired) for attending departmental disciplinary proceedings?", options: ["50,000", "45,000", "30,000", "40,000"], answer: "40,000" },
+      { question: "What is the rate of honorarium per hour to a guest lecturer of a Hindi workshop?", options: ["300", "200", "240", "175"], answer: "240" },
+      { question: "What is the maximum rate of honorarium per case for Inquiry Officer (serving part-time) in respect of a departmental disciplinary proceedings?", options: ["7,500", "10,000", "8,000", "6,000"], answer: "10,000" },
+      { question: "What are the conditions to be followed for treating training as duty when appointed to a post for which training is essential?", options: ["The training or instruction should be in India", "It is obligatory on the part of the Government to send the persons for training", "The training or instructions should be connected with the post which the Government servant is holding at the time of placing him on training", "All the above"], answer: "All the above" },
+      { question: "Express the period commencing from 20th January and ending with 4th May in terms of months and days for the purpose of definition of Month under FR 9-", options: ["3 months 15 days", "3 months 14 days", "3 months 16 days", "3 months 13 days"], answer: "3 months 15 days" },
+      { question: "According to FR 9 (30), a Temporary Post means a post carrying a definite rate of pay sanctioned for a ________", options: ["Period of 6 months", "Period of 1 year", "Period of 3 years", "Limited time"], answer: "Limited time" },
+      { question: "A Government servant is drawing pre-revised scale at 17,040 (12,840 + GP 4,200) from 1-7-2015. His post has been upgraded from Grade Pay of 4,200 to 4,600 as a result of the 7th CPC Report. He was promoted on 1-4-2016 to the next higher Grade Pay i.e. 4,800 in Level 8 of the 7th CPC. Fix his pay on 1-4-2016.", options: ["46,200", "47,600", "44,900", "49,000"], answer: "47,600" },
+      { question: "A Superintendent of Post Offices is drawing pre-revised pay at 16,740 + GP 4,800 on 31-12-2015. The Grade Pay of his post was upgraded to 5,400 on 1-1-2016 as a result of the 7th CPC. What is his pay on 1-1-2016 in the upgraded scale in the 7th CPC Matrix?", options: ["58,000", "56,900", "47,600", "53,100"], answer: "53,100" },
+      { question: "When was flat rate licence fee introduced for residential accommodation all over the country?", options: ["1-1-1986", "1-4-1986", "1-7-1987", "1-1-1987"], answer: "1-7-1987" },
+      { question: "What are the items that are not included in the capital cost under FR 45-B?", options: ["Sanitary installations and fittings", "Water supply", "Electric installations and fittings", "All the above"], answer: "All the above" },
+      { question: "What is the rate of Standard Licence Fee fixed under FR 45-A?", options: ["12%", "6%", "9%", "10%"], answer: "6%" },
+      { question: "What percentage is applied for recovery of flat rate licence fee in respect of sub-standard / unclassified accommodation?", options: ["50% flat rate Licence Fee", "80% flat rate Licence Fee", "75% flat rate Licence Fee", "25% flat rate Licence Fee"], answer: "75% flat rate Licence Fee" },
+      { question: "What is the rate of damages for the first month for subletting of Type VII Quarter by a Government servant in Delhi?", options: ["40 times Licence Fee", "50 times Licence Fee", "55 times Licence Fee", "60 times Licence Fee"], answer: "55 times Licence Fee" },
+      { question: "What is the permissible period of retention of P & T quarters at normal licence fee?", options: ["2 months", "4 months", "6 months", "8 months"], answer: "2 months" },
+      { question: "How many increments (non-absorbable) will be granted to Nursing Staff working in Central Government hospitals/Institutions under the Ministry of Health and Family Welfare and possessing the qualification of M.Sc., Nursing?", options: ["One increment", "Two increments", "Three increments", "Four increments"], answer: "Two increments" },
+      { question: "Nursing Staff having qualification of Diploma in Nursing education and Administration is eligible for how many additional increments?", options: ["One increment", "Two increments", "Three increments", "Four increments"], answer: "One increment" },
+      { question: "Advance increments granted to Stenographers of subordinate offices on qualifying speed test in shorthand at 100/120 w.p.m. are treated as pay for all purposes from which date?", options: ["6-12-2012", "4-10-1975", "7-12-2009", "1-1-2012"], answer: "6-12-2012" },
+      { question: "What is the maximum age-limit for which exemption will be granted to Lower Division Clerks in the attached and subordinate offices from passing typing test?", options: ["Above the age of 35 years", "Above the age of 40 years", "Above the age of 45 years", "Above the age of 50 years"], answer: "Above the age of 45 years" },
+      { question: "An LDC was appointed in a subordinate office on completion of 36 years of age. He did not pass the typewriting test up to 40 years. When will he be given exemption from typewriting test?", options: ["On completion of 10 years from the date of appointment", "On attaining the age of 45 years", "On attaining the age of 40 years", "On completion of 10 years service as LDC"], answer: "On attaining the age of 45 years" },
+      { question: "What will be the date of next increment in the revised pay structure as per 7th CPC?", options: ["1st July", "30th June", "Either 1st January or 1st July", "31st December"], answer: "Either 1st January or 1st July" },
+      { question: "What is the percentage of marks prescribed for grant of advance increment to Senior Auditors / Senior Accountants in IA and AD for qualifying in the incentive examination?", options: ["35%", "50%", "40%", "60%"], answer: "50%" },
+      { question: "Which of the following sentences is correct with respect to grant of lumpsum incentive for acquiring higher qualifications?", options: ["Incentive will not be admissible for qualifications which are essential in the Recruitment Rules for the post", "Incentive will not be admissible if Government servant is sponsored by the Government and if he avails study leave", "Incentive will not be admissible if qualification is acquired after induction into service", "All the above"], answer: "All the above" },
+      { question: "Identify the wrong sentence with respect to grant of lumpsum incentive for acquiring higher qualifications?", options: ["Lumpsum incentive will be granted to qualifications which are related to the functions of the post held by the Government servant", "Incentive will not be admissible if an appointment is made in relaxation of the educational qualification", "Incentive will be given even if the qualification was acquired prior to induction into service", "The qualifications for grant of incentive should be recognized by AICTE or by the Government"], answer: "Incentive will be given even if the qualification was acquired prior to induction into service" },
+      { question: "A Junior time scale Group 'A' was promoted as STS Group 'A' on local officiating basis but the prescribed conditions for appointment are not fulfilled. How will his pay be fixed?", options: ["Under FR 22 (1) (a) (1)", "Under FR 35", "Under FR 22-B (1)", "Under FR 22 (1) (a) (2)"], answer: "Under FR 35" },
+      { question: "What is the rate of Subsistence Allowance to be given to a Government servant placed under suspension?", options: ["Half average pay or half pay plus DA, if admissible", "25% of pay last drawn", "30% of pay last drawn", "50% of leave salary"], answer: "Half average pay or half pay plus DA, if admissible" },
+      { question: "What is the maximum percentage up to which Subsistence Allowance can be increased / reduced at the time of review?", options: ["75%", "50%", "25%", "None of the above"], answer: "50%" },
+      { question: "What are the allowances admissible during suspension?", options: ["HRA", "DA and HRA", "DA, HRA and Transport Allowance", "None of the above"], answer: "DA and HRA" },
+      { question: "When is the first review to be made in respect of a suspended employee regarding increasing/reducing of subsistence allowance?", options: ["Within 1 month from the date of suspension", "Within 2 months from the date of suspension", "Within 3 months from the date of suspension", "Within 4 months from the date of suspension"], answer: "Within 3 months from the date of suspension" },
+      { question: "Is it necessary to obtain a non-employment certificate from a suspended employee for grant of Subsistence Allowance?", options: ["Once in three months", "Necessary every month for every claim", "Yes. When Subsistence Allowance is reviewed", "No certificate is necessary"], answer: "Necessary every month for every claim" },
+      { question: "What are the items that come under the purview of compulsory deductions from the subsistence allowance?", options: ["Income Tax", "CGHS subscription", "CGEGIS subscription", "All the above"], answer: "All the above" },
+      { question: "Which of the following items should not be deducted from the Subsistence Allowance?", options: ["Recovery of loss to Government", "GPF subscription", "Court attachments", "None of the above"], answer: "None of the above" },
+      { question: "Which of the items should not be deducted from Subsistence Allowance except with the Government servant's written consent?", options: ["Refund of advances from GPF", "PLI Policy premium", "Co-operative credit society dues", "All the above"], answer: "All the above" },
+      { question: "Is a suspended official eligible for licence fee-free concession during the period of suspension?", options: ["The licence fee-free concession ceases from the date of suspension", "May be eligible for one month", "May be eligible till his reinstatement", "Yes"], answer: "The licence fee-free concession ceases from the date of suspension" },
+      { question: "A Government servant, drawing pay at 40,400 in Level 5, was placed under suspension by his Competent Authority from 1-3-2017. What will be his Subsistence Allowance fixed on 1-3-2017?", options: ["40,400", "10,100", "20,200", "30,300"], answer: "20,200" },
+      { question: "A Government servant dies while under suspension before the proceedings are concluded. How will the period of suspension be treated and the pay and allowances regulated?", options: ["The entire suspension period will be treated as such and subsistence allowance paid", "The entire period treated as duty and allowed full pay and allowances", "The day of death only be treated as duty and allowed pay and allowances", "The entire period treated as on leave and leave salary allowed"], answer: "The entire period treated as duty and allowed full pay and allowances" },
+      { question: "What is the period of law of limitation restricting payment of arrears of subsistence allowance?", options: ["5 years", "3 years", "2 years", "6 years"], answer: "3 years" },
+      { question: "Can the Competent Authority refuse to pay Subsistence Allowance to a Government servant as the gravity of offence is very high?", options: ["Yes", "Can refuse 25% of the Subsistence Allowance", "No", "Can refuse to pay 50%"], answer: "No" },
+      { question: "What is the normal age of retirement of a Government servant?", options: ["55 years", "58 years", "60 years", "62 years"], answer: "60 years" },
+      { question: "A Government servant is appointed in the Central Government service on 1-3-1977. His Date of Birth was 15-6-1957. Determine his date of retirement?", options: ["30-6-2015", "15-6-2015", "15-6-2017", "30-6-2017"], answer: "30-6-2017" },
+      { question: "Match the following:-", options: ["1-(ii), 2-(iv), 3-(i), 4-(iii)", "1-(ii), 2-(iv), 3-(i), 4-(ii)", "1-(ii), 2-(i), 3-(iv), 4-(iii)", "1-(iii), 2-(i), 3-(iv), 4-(ii)"], answer: "1-(ii), 2-(iv), 3-(i), 4-(iii)" },
+      { question: "A Cabinet Secretary assumed his post on 1-7-2017. His normal date of superannuation is 30-6-2018. But the Government of India has given extension in service in public interest. What is his date of retirement after the extension of service?", options: ["30-6-2019", "30-6-2018", "30-6-2020", "30-6-2021"], answer: "30-6-2020" },
+      { question: "What is the maximum age up to which extension of service is granted to Secretary, Department of Atomic Energy?", options: ["62 years", "64 years", "65 years", "66 years"], answer: "66 years" },
+      { question: "When was the age of retirement of Government servants raised from 58 to 60 years?", options: ["1-1-1996", "13-5-1998", "1-1-1998", "30-6-1998"], answer: "13-5-1998" },
+      { question: "Who has the right to retire a Government servant in public-interest by giving him a notice of not less than 3 months?", options: ["President of India", "Head of Office", "Appropriate Authority", "Ministry concerned"], answer: "Appropriate Authority" },
+      { question: "Under which Rule a Group 'A' or 'B' Government servant may, by giving notice of not less than 3 months in writing to the Appropriate Authority, retire from service after he attains the age of 50 years?", options: ["FR 56 (j)", "FR 56 (k)", "FR 56 (l)", "FR 56 (m)"], answer: "FR 56 (k)" },
+      { question: "What is the time-limit within which an alteration of the date of birth can be made?", options: ["Two years from entry into Government service", "Four years from entry into Government service", "Three years from entry into Government service", "Five years from entry into Government service"], answer: "Five years from entry into Government service" },
+      { question: "If the date of retirement of a Government servant happens to be a closed holiday, what will be his date of relinquishment of charge?", options: ["The closing day of the previous working day", "The afternoon of the holiday", "The next working day of the following month", "He shall retire the next normal working day"], answer: "The closing day of the previous working day" },
+      { question: "Under what circumstances can an Appropriate Authority withhold permission to a Government servant seeking voluntary retirement under FR 56 (k) and (m)?", options: ["When judicial proceedings on charges which may amount to grave misconduct are pending", "If the charge-sheet has been issued and the disciplinary proceedings are pending", "If the Government servant is under suspension", "All the above"], answer: "All the above" },
+      { question: "What are the entitlements permissible to a Government servant deputed on Foreign service?", options: ["Increment and Promotion", "Leave Salary", "Pension", "All the above"], answer: "All the above" },
+      { question: "What are the contributions payable to the lending authority when a Government servant is sent on Foreign service in India?", options: ["Contribution towards the cost of pension", "Contribution on account of cost of leave salary", "Contribution to Provident Fund", "Repayment of House Building Advance"], answer: "Contribution towards the cost of pension" },
+      { question: "When is pension contribution and leave salary contribution paid to the Parent Department by the Foreign employer?", options: ["Within 30 days from the end of the financial year", "Within 15 days from the end of the financial year", "Within 45 days from the end of the financial year", "Within 20 days from the end of the financial year"], answer: "Within 15 days from the end of the financial year" },
+      { question: "Comment:- A Gazetted Officer on Foreign service with a Public Sector Undertaking is sanctioned leave on the basis of eligibility by the advice of his CAO.", options: ["CAO of the Public Sector Undertaking is not competent to give advice for sanction of leave", "CAO of the Public Sector Undertaking is competent to give advice for sanction of leave", "Competent Authority of the Parent Department can only sanction the leave", "The Public Sector Undertaking can sanction leave in consultation with Parent Department"], answer: "CAO of the Public Sector Undertaking is competent to give advice for sanction of leave" },
+      { question: "Who will bear the transit pay of a Government servant transferred from one foreign employer to another without reverting to Government service?", options: ["Foreign employer to whom the employee proceeds on transfer", "Parent Department", "Foreign employer from where he is transferred", "Government servant"], answer: "Foreign employer to whom the employee proceeds on transfer" },
+      { question: "What are the other benefits available in addition to Pay and Allowances to a Government servant on deputation to Sikkim?", options: ["LTC", "CEA", "Residential rent-free accommodation of the appropriate scale, if available", "All the above"], answer: "All the above" },
+      { question: "Who is responsible to watch the leave salary contribution and pension contribution in respect of Temporary Government servant and officers of IRS who do not hold lien on any particular post?", options: ["DDO of the Parent Department", "Accounts Officer of the Parent Department", "DDO of the Borrowing Department", "Accounts Officer of the Borrowing Department"], answer: "Accounts Officer of the Parent Department" },
+      { question: "Name the country to which the Government of India have waived the pension contribution in case of transfer of Government servants on Foreign service?", options: ["Nepal", "Bhutan", "Pakistan", "China"], answer: "Bhutan" },
+      { question: "A Government servant transferred on foreign service may not without the sanction of the ________ accept a pension or gratuity from his foreign employer in respect of such service-", options: ["External Affairs Ministry", "Central Government", "Home Ministry", "Foreign Secretary of India"], answer: "Central Government" },
+      { question: "What is the percentage rate of leave salary contribution in respect of all classes of Government servants?", options: ["10% of pay drawn in Foreign service", "15% of pay drawn in Foreign service", "20% of pay drawn in Foreign service", "11% of pay drawn in Foreign service"], answer: "11% of pay drawn in Foreign service" },
+      { question: "Mr 'X' drawing Pay of 69,000 in Pay Level 10 from 1-7-2016 is transferred on foreign service to Delhi Municipal Corporation with effect from 1-1-2017. During foreign service he has to receive 10% deputation allowance in Pay Level 10 (ie. 69,000). He is governed by CCS (Leave) Rules, 1972. He returned to the Parent Department on 1-7-2017. Find out the Leave Salary contribution for the period from 1-1-2017 to 30-6-2017.", options: ["7,590 per month", "8,349 per month", "6,900 per month", "8,280 per month"], answer: "8,349 per month" },
+      { question: "A Government servant goes on leave for 2 months without resuming duty in the Parent Department after reverting from foreign service. Who will pay the LS/Pension contributions during the period of leave?", options: ["Foreign employer", "Contributions will be discontinued from the date of reversion", "Employee concerned", "Question of contribution does not arise"], answer: "Contributions will be discontinued from the date of reversion" },
+      { question: "What is the basis for deriving the average annual cost in respect of the post of UDC for recovery of cost when an addition to a regular establishment is made under the provision of FR 127?", options: ["1.95 times", "1.70 times", "1.90 times", "2.00 times"], answer: "1.95 times" },
+      { question: "What is the rate of interest on overdue contributions of leave salary and pension?", options: ["2 P per day per 100", "3 P per day per 100", "4 P per day per 100", "5 P per day per 100"], answer: "2 P per day per 100" },
+      { question: "Who is competent to sanction leave to a Government servant in foreign service out of India?", options: ["Parent Department", "Foreign employer", "President of India", "Appointing Authority"], answer: "Foreign employer" },
+      { question: "How will rounding off of foreign service contributions be made?", options: ["Nearest rupee", "Next higher rupee", "Nearest Paise", "Fractions of a rupee will be ignored"], answer: "Nearest rupee" },
+      { question: "Who is competent to regulate the amount of remuneration to a Government servant transferred to foreign service?", options: ["Central Government", "Respective Head of the Department", "Respective Head of the Office", "Appointing Authority"], answer: "Central Government" },
+      { question: "How is pension contribution calculated and which statement given below defines it?", options: ["Group of service to which the Government servant belongs", "The length of service of the Government servant", "Basic Pay of the post held at the time of proceeding on foreign service", "All the above"], answer: "All the above" },
+      { question: "Which periods will be taken into account for computing length of service for calculation of pension contribution?", options: ["Leave without pay", "Overstayal of leave", "Joining Time", "All the above"], answer: "All the above" },
+      { question: "What is the percentage of pension contribution in respect of a Group 'A' Officer proceeding on foreign service with 7 to 8 years of service?", options: ["9%", "10%", "11%", "12%"], answer: "11%" },
+      { question: "Identify from the following the officials not covered under the orders of deputation within India?", options: ["Members of the All India Services", "Officers appointed on deputation to posts of Central Staffing Schemes", "Deputation to posts operated outside India", "All the above cadres"], answer: "All the above cadres" },
+      { question: "What types of appointments will not be treated as deputation / foreign service?", options: ["Permanent appointment made by Transfer", "Temporary appointment made on the basis of personal requests of employees", "Arrangements necessitated by Staff re-organizations of offices on the same or different stations", "All the above"], answer: "All the above" },
+      { question: "How many options are available for fixation of pay on deputation / foreign service?", options: ["Two", "Three", "Four", "One"], answer: "Two" },
+      { question: "What is the time-limit to exercise option for fixation of pay on deputation/ foreign service?", options: ["Three months from the date of joining", "Four months from the date of joining", "Six months from the date of joining", "One month from the date of joining"], answer: "One month from the date of joining" },
+      { question: "Under what circumstances can an employee revise his option for pay fixation during deputation?", options: ["When he/she receives pro forma promotion", "When he/she is reverted to a lower grade in the parent cadre", "When the scale of pay of the parent post is revised", "All the above"], answer: "All the above" },
+      { question: "What is the rate of deputation allowance in case of deputation within the same station i.e., within the Headquarters?", options: ["5% of Basic Pay subject to a maximum of 2,000 per month", "2 1/2% of Basic Pay subject to a maximum of 2,000 per month", "4% of Basic Pay subject to a maximum of 2,000 per month", "3% of Basic Pay subject to a maximum of 2,000 per month"], answer: "5% of Basic Pay subject to a maximum of 2,000 per month" },
+      { question: "What is the rate of deputation allowance in case of deputation out of the station ie other than Headquarters?", options: ["5% of Basic Pay subject to a maximum of 2,000 per month", "10% of Basic Pay subject to a maximum of 4,000 per month", "7 1/2% of Basic Pay subject to a maximum of 3,500 per month", "12% of Basic Pay subject to a maximum of 4,500 per month"], answer: "10% of Basic Pay subject to a maximum of 4,000 per month" },
+      { question: "An Officer was deputed and opted for deputation allowance. He was asked to work in a particular project where the borrowing department is allowed project allowance. Is the officer eligible to draw project allowance in addition to deputation allowance?", options: ["Not eligible to draw project allowance", "He can drawn either project allowance or deputation allowance", "50% of project allowance is admissible in addition to deputation allowance", "Project allowance is admissible in addition to deputation allowance"], answer: "Project allowance is admissible in addition to deputation allowance" },
+      { question: "Can an officer on deputation draw the deputation allowance on his personal pay drawn in the Parent Department when he has opted for deputation allowance during deputation?", options: ["No", "Deputation allowance is admissible on personal pay", "Personal Pay is admissible if he continues to draw his pay in the parent department", "If he draws deputation allowance, he cannot draw personal pay"], answer: "No" },
+      { question: "What are the allowances admissible with the mutual consent of the lending and borrowing organization?", options: ["HRA/Transport Allowance", "TA", "CEA/LTC", "All the above"], answer: "All the above" },
+      { question: "What type of Medical facilities are available in case of an official on deputation?", options: ["Medical facilities available in the borrowing department", "Medical facilities available in the parent department", "Can opt in either parent department / deputation department", "Lumpsum claim allowed in the borrowing department"], answer: "Medical facilities available in the borrowing department" },
+      { question: "A Central Government servant went on deputation to a Central Public Sector Undertaking / State PSU / AB. Who will bear the LS / PS contributions?", options: ["The borrowing department", "The lending department", "The employee himself", "Either by the employee or by the borrowing organization"], answer: "Either by the employee or by the borrowing organization" },
+      { question: "What is the period of deputation if there exists no tenure regulation as per the Recruitment Rules of the ex cadre post?", options: ["3 years", "2 years", "1 year", "1.5 years"], answer: "3 years" },
+      { question: "What are the conditions absolutely necessary in public interest for grant of extension up to 5th year in deputation?", options: ["Prior approval of the lending authority", "Prior approval of the UPSC/State Public Service Commission", "Prior approval of Appointment Committee of Cabinet (ACC)", "All the above"], answer: "All the above" },
+      { question: "How many months advance notice is to be given to the lending Ministry/ Department and the employee concerned for premature reversion of deputationist to parent cadre?", options: ["Six months Notice", "Four months Notice", "Three months Notice", "No Notice period required"], answer: "Three months Notice" },
+      { question: "Who is competent to give prior concurrence for any relaxation of the terms and conditions in respect of deputation/foreign service?", options: ["Ministry of Finance", "Ministry of borrowing department", "Ministry of lending department", "Department of Personnel and Training"], answer: "Department of Personnel and Training" },
+      { question: "What is the maximum period of extension that can be granted on deputation?", options: ["7 years at a stretch", "8 years at a stretch", "9 years at a stretch", "10 years at a stretch"], answer: "7 years at a stretch" },
+      { question: "What is the maximum period for which deputation allowance is allowed in case an extension of deputation given at a stretch for 7 years?", options: ["7 years", "5 years", "3 years", "6 years"], answer: "5 years" },
+      { question: "What is the mandatory cooling off period after every deputation / foreign service?", options: ["Six years", "Three years", "Four years", "Five years"], answer: "Three years" },
+      { question: "Whose approval is necessary for relaxing the mandatory cooling off period after every period of deputation?", options: ["Minister-in-charge of the cadre authority of the officer", "Lending Authority", "Borrowing Authority", "Department of Personnel and Training"], answer: "Minister-in-charge of the cadre authority of the officer" },
+      { question: "What is the maximum age-limit of an officer for selection on deputation/ foreign service?", options: ["Below the age of 58 years", "Below the age of 55 years", "Below the age of 45 years", "Below the age of 56 years"], answer: "Below the age of 56 years" },
+      { question: "What is the penal provision in the event of the officer overstaying for any reason whatsoever during deputation period?", options: ["Overstayal will not count for pension", "Overstayal will not count for increment", "Officer will be liable for disciplinary action", "All the above"], answer: "All the above" },
+      { question: "What are the conditions to be observed by the Department for sending proposals to the DoP&T for extension in period of deputation / foreign service?", options: ["Approval of Minister-in-charge obtained", "Approval of UPSC/ACC, if required", "NOC from Parent Department and consent of the official concerned", "All the above"], answer: "All the above" },
+      { question: "What is the Deputation Duty Allowance in respect of officers of Central Government / Autonomous Body appointed on the personal staff of Ministers?", options: ["10% of the Basic Pay subject to a maximum of 4,000 per month", "15% of the Basic Pay subject to a maximum of 4,000 per month", "20% of the Basic Pay subject to a maximum of 5,000 per month", "7 1/2% of the Basic Pay subject to a maximum of 3,000 per month"], answer: "15% of the Basic Pay subject to a maximum of 4,000 per month" },
+      { question: "Who will approve all cases of tour abroad of the officers of the level of Secretary to the Government of India?", options: ["Ministry of External Affairs", "Foreign Secretary", "Screening Committee of Secretaries", "Home Ministry"], answer: "Screening Committee of Secretaries" },
+      { question: "Who is competent to approve the proposal relating to security personnel accompanying the President, Vice-President and Prime Minister on trips abroad?", options: ["Prime Minister's Office", "Foreign Secretary", "Foreign Secretary in consultation with FA (Ministry of External Affairs)", "Home Secretary"], answer: "Foreign Secretary in consultation with FA (Ministry of External Affairs)" },
+      { question: "What is the deputation cost for one week in case of training of officers below the level of Joint Secretary and equivalent in abroad?", options: ["Not to exceed 1.5 lakhs", "Not to exceed 1 lakh", "Not to exceed 75,000", "Not to exceed 2 lakhs"], answer: "Not to exceed 1 lakh" },
+      { question: "What are the conditions to be ensured by the sponsoring department for fulfilment by the sponsored candidate while formulating proposals for training of Government servants under the financially-aided schemes (eg. Colombo Plan)?", options: ["He should serve at least 4 years after training", "He should have completed minimum 5 years of service", "He should possess adequate background in the field of training", "All the above"], answer: "All the above" },
+      { question: "What is maximum period of transit time sanctioned to Government servants stationed outside Delhi and deputed for training abroad?", options: ["6 days", "7 days", "4 days", "10 days"], answer: "4 days" },
+      { question: "What is quantum of pay payable to a Government servant on deputation abroad?", options: ["Full pay and allowance which he would have drawn had he remained on duty in India", "Pay and deputation allowance", "50% of pay and allowance which he would have drawn had he remained on duty in India", "25% of pay and allowance which he would have drawn had he remained on duty in India"], answer: "Full pay and allowance which he would have drawn had he remained on duty in India" },
+      { question: "A Government servant was deputed abroad for training for a period of 6 months. How many months will the official be eligible to claim HRA at the station from where he was deputed for training?", options: ["3 months", "six months", "4 months", "First 2 months"], answer: "six months" },
+      { question: "Identify the wrong statement in respect of retention of Government accommodation by a Government servant proceeding on deputation for training abroad?", options: ["A Government servant proceeding on deputation abroad can retain the accommodation allotted to him for a maximum period of six months.", "The licence fee for the period of deputation will be the same rate at which it would have been charged had he not gone on deputation.", "Where period of deputation is more than six months, he shall be charged licence fee at market rate", "A Government servant can retain the accommodation as long as he completes the training abroad irrespective of the duration."], answer: "A Government servant can retain the accommodation as long as he completes the training abroad irrespective of the duration." },
+      { question: "What is the entitled class of accommodation by Air in case of members of Parliament, officers of and above the rank of Secretaries when travelling on duty to, within and from the country/countries of accreditation?", options: ["Standard First Class", "Tourist (Economy Class)", "Club Class", "Business Class"], answer: "Standard First Class" },
+      { question: "Match List-1 with List-II and select the correct answer using the code given below the lists:", options: ["(i)-2, (ii)-3, (iii)-4, (iv)-1", "(i)-3, (ii)-4, (iii)-2, (iv)-1", "(i)-4, (ii)-1, (iii)-2, (iv)-3", "(i)-2, (ii)-1, (iii)-4, (iv)-3"], answer: "(i)-2, (ii)-3, (iii)-4, (iv)-1" },
+      { question: "What is the maximum amount of cash amount scoring 90% and passing Hindi Pragya Exam through Hindi Teaching Scheme?", options: ["1,800", "2,400", "1,600", "1,200"], answer: "2,400" },
+      { question: "What is the percentage of marks fixed for grant of personal pay in the form of one increment for passing Hindi Typewriting through correspondence course?", options: ["80% of marks", "75% of marks", "70% of marks", "90% of marks"], answer: "90% of marks" },
+      { question: "Which kind of officer/official is eligible to get personal pay for passing Prabodh Hindi examination?", options: ["Gazetted Officers only", "Non-Gazetted Officials", "Temporary Government servants", "Permanent Non-Gazetted Officials"], answer: "Non-Gazetted Officials" },
+      { question: "The Steno-typists and Stenographers whose mother tongue is not Hindi, will be granted personal pay equal in amount to ________ increments on passing the Hindi Stenography examination.", options: ["One", "Two", "Four", "Three"], answer: "Two" },
+      { question: "When will the personal pay be granted to the official for passing Hindi examination?", options: ["From the date of declaration of result", "Date of issue of order for grant of personal pay", "The first of the month following the month in which results of examination are announced", "From the date of examination"], answer: "The first of the month following the month in which results of examination are announced" },
+      { question: "What is the percentage of personal pay taken for drawal of HRA for passing Hindi examination?", options: ["50% of personal pay will be taken", "75% of personal pay will be taken", "100% of personal pay will be taken", "Not to be taken into account for drawal of HRA"], answer: "Not to be taken into account for drawal of HRA" },
+      { question: "A Central Government servant drawing pay in the Pay Matrix in Level 5. @42,800 was deputed to another Central Government Office in the Pay Level 6 on 15-7-2016 for a period of 3 years. Fix his pay on 15-7-2016.", options: ["44,900", "44,100", "46,200", "42,300"], answer: "44,900" },
+      { question: "An Assistant Accounts Officer of the Director of Postal Accounts, Chennai drawing pay of 60,400 in Level 8 of the Pay Matrix from 1-1-2017 is appointed on deputation at EPF office, Chennai in Level 9 on 10-7-2017 as Accounts Officer and opted for Cadre Pay. Fix his pay on 10-7-2017 in the AO's Cadre on joining at EPF office, Chennai.", options: ["62,200", "65,200", "62,200 + 3,110", "60,400 + 3,020"], answer: "65,200" },
+      { question: "What is the rate of Honorarium to part-time instructors engaged under Hindi Teaching scheme in respect of Hindi-typewriting per trainee?", options: ["20 per month per Trainee", "30 per month per Trainee", "15 per month per Trainee", "25 per month per Trainee"], answer: "15 per month per Trainee" },
+      { question: "What is the rate of remuneration to part-time instructors engaged under Hindi Teaching scheme in respect of Hindi Stenographer per trainee?", options: ["30 per month per trainee", "60 per month per trainee", "40 per month per trainee", "50 per month per trainee"], answer: "30 per month per trainee" },
+      { question: "CCS Joining Time Rules applies to ?", options: ["All Central Government servants appointed in Civil services", "Railway employees", "Government servants, paid out of contingencies", "All the above"], answer: "All the above" },
+      { question: "Under what circumstances are the Central Government servants eligible to avail Joining Time?", options: ["To join the new post in a new station", "Transfer on same post to another station", "Transfer from one post to another post in the same station", "All the above"], answer: "All the above" },
+      { question: "Is a surplus staff transferred from one post to another under re-deployment of surplus staff eligible for Joining Time?", options: ["Actual transit time admissible", "One day Joining Time is eligible", "Dependent upon the place of posting", "Eligible as per Joining Time Rules"], answer: "Eligible as per Joining Time Rules" },
+      { question: "The Joining Time availed by a Central Government servant appointed to a post under Central Government on the result of a competitive exam or interview will be", options: ["treated as Joining Time", "treated as loss of pay", "treated as leave eligible", "treated as Casual Leave"], answer: "treated as Joining Time" },
+      { question: "A Government servant is transferred from one office to another office in the same department in the same station. Can the Government servant avail Joining Time?", options: ["No Joining Time is admissible", "Usual joining time as per transfer", "Actual time taken to join will be treated as joining time", "One Day Joining Time is admissible"], answer: "One Day Joining Time is admissible" },
+      { question: "A Government servant was transferred from Station 'A' and relieved on 5-7-2017 afternoon to join Station 'B'. Distance from Station A to B is 550 kms. When can he join Station 'B' after availing his eligible JT?", options: ["16-7-2017", "15-7-2017", "17-7-2017", "14-7-2017"], answer: "17-7-2017" },
+      { question: "How many days of joining time is admissible if a Government servant is transferred from Station 'X' to 'Y' with a distance of 999 kms.?", options: ["12 days", "10 days", "15 days", "8 days"], answer: "10 days" },
+      { question: "An Administrative Officer of a Central Government Department is transferred from Station 'A' to Station 'B' with a distance of 1,001 kms? How many days of joining time is he eligible for ?", options: ["12 days", "15 days", "10 days", "9 days"], answer: "12 days" },
+      { question: "A Senior Administrative Grade Officer is transferred from Station 'X' to 'Y' with a distance of 3,000 kms. He undertakes his journey by Air India. Indicate the number of days of Joining Time?", options: ["15 days", "12 days", "10 days", "5 days"], answer: "12 days" },
+      { question: "A HAG Officer is transferred from Station 'K' to Station 'M' with a distance of 4,050 kms. He performed his journey for 250 kms, by road (transfer necessarily involved continuous travel by road for more than 200 kms). Remaining distance by Air. How many days of Joining Time is he eligible?", options: ["10 days", "12 days", "15 days", "18 days"], answer: "15 days" },
+      { question: "How many additional days of Joining Time over and above the normal Joining Time is allowed to a Government servant transferred to North-Eastern Region (NER)?", options: ["5 days", "6 days", "4 days", "2 days"], answer: "2 days" },
+      { question: "Who is competent to sanction extension of Joining Time up to the maximum of 30 days beyond the limits of normal Joining Time?", options: ["Head of Office", "Head of Department", "Appointing Authority", "Leave Sanctioning Authority"], answer: "Head of Department" },
+      { question: "Joining Time may be combined with the following leave except", options: ["Earned Leave", "Half Pay Leave", "Casual Leave", "EXOL"], answer: "Casual Leave" },
+      { question: "What is the pay entitlement of a Government servant during Joining Time?", options: ["Pay last drawn in the old post at the time of relinquishment of charge", "Pay in the New Post", "No Pay", "Leave Salary"], answer: "Pay last drawn in the old post at the time of relinquishment of charge" },
+      { question: "Which allowance is not admissible during Joining Time?", options: ["HRA", "Conveyance Allowance", "Dearness Allowance", "Special Allowance for Child Care"], answer: "Conveyance Allowance" },
+      { question: "What are the allowances available during Joining Time?", options: ["House Rent Allowance", "Dearness Allowance", "CCA", "All the above"], answer: "All the above" },
+      { question: "A Government servant was transferred from Station 'A' to Station 'B' and relieved from the old Station on 29-6-2016 and joined in the New Station 'B' on 10-7-2016 after availing JT. He was drawing pay in the Pay Level 6 @ 43,600 at the time of relief in the old station. His pay after increment on 1-7-2016 was @ 44,900. What is his pay during Joining Time?", options: ["44,900", "43,600", "21,800", "22,450"], answer: "43,600" },
+      { question: "An Officer is transferred from Kolkata to Port Blair. Is he eligible for Joining Time?", options: ["Eligible for the actual time taken by the Steamer subject to the maximum of 7 days", "10 days", "12 days", "15 days"], answer: "Eligible for the actual time taken by the Steamer subject to the maximum of 7 days" },
+      { question: "How will the transit period be treated in case of transfer at own request?", options: ["May be sanctioned regular leave to cover the transit period", "Treated as break in service", "Treated as dies non", "Treated as absence"], answer: "May be sanctioned regular leave to cover the transit period" },
+      { question: "Identify the allowance which was not abolished by the Seventh Central Pay Commission-", options: ["(i) and (iv)", "(i) and (iii)", "(ii) and (iv)", "(i) and (ii)"], answer: "(ii) and (iv)" },
+      { question: "What is the rate of special allowance paid to women with disabilities for child care?", options: ["4,000", "3,000", "2,000", "1,000"], answer: "3,000" },
+      { question: "How many increments are granted when two consecutive stages are bunched during fixation of pay in the Seventh Central Pay Commission?", options: ["One", "Two", "Three", "Four"], answer: "One" },
+      { question: "Identify the rate of allowance given as Extra Work Allowance-", options: ["2%", "4%", "6%", "8%"], answer: "2%" },
+      { question: "What is the maximum period for which Extra Work Allowance is granted?", options: ["Four years", "Three years", "Two years", "One year"], answer: "One year" },
+      { question: "What is the rate of Non-Practising Allowance paid to medical posts for which medical qualifications are prescribed as an essential qualification?", options: ["40%", "30%", "20%", "10%"], answer: "20%" },
+      { question: "Is there any maximum limit on the sum of pay and NPA? If yes, what is the limit?", options: ["No limit", "Yes, 5,00,000", "Yes, 2,50,000", "Yes, 2,37,500"], answer: "Yes, 2,37,500" },
+      { question: "In case of transfer to a lower post under FR 15 (a) on his/her own request, the pay of a Government servant holding a post on regular basis will be fixed in the revised pay at the stage ________ the pay drawn in the higher level of the post held regularly.", options: ["equal to", "higher to", "lower to", "one half of"], answer: "equal to" },
+      { question: "What is the rate of Postgraduate Allowance paid to officers possessing PG Diploma, recognized under Indian Medical Council Act, 1956?", options: ["2,250", "3,250", "1,350", "1,550"], answer: "1,350" },
+      { question: "The Pay and Allowance of a Government servant who is dismissed from service cease from-", options: ["The date of dismissal", "The date of suspension", "The date from which he has been proved to be guilty by Competent Authority", "The date of dismissal of his appeal against his dismissal"], answer: "The date of dismissal" },
+      { question: "A Government servant can be transferred to Foreign Service only if-", options: ["It is not against his will", "The duties to be performed can be rendered by a Government servant", "He holds a post paid from general revenues", "He accepts the restrictions, if any imposed by the Government"], answer: "It is not against his will" },
+      { question: "Determine the rate of Personal Pay to be granted to a Government servant who has undergone sterilization operation on 12-8-2017. His pay in the Pay Matrix is 61,300 in Level 10.", options: ["1,800", "3% of 61,300", "1,700", "Allowance for adoption of small family norms abolished with effect from 1-7-2017"], answer: "Allowance for adoption of small family norms abolished with effect from 1-7-2017" },
+      { question: "Appointment of meritorious sportspersons can be made to any post in-", options: ["Group 'A'", "Group 'B'", "Group 'C'", "All the above"], answer: "Group 'C'" },
+      { question: "Arrange the following competitions in the order of their preference for recruitment of sportspersons-", options: ["(iv), (i), (ii) and (iii)", "(iii), (i), (ii) and (iv)", "(i), (iv), (iii) and (ii)", "(ii), (iii), (iv) and (i)"], answer: "(iv), (i), (ii) and (iii)" },
+      { question: "Identify the Sport which does not qualify for appointment of meritorious sportspersons-", options: ["Cycling", "Rowing", "Motor Sports", "Wrestling"], answer: "Motor Sports" },
+      { question: "Who will decide the number of increments to be granted on the basis of performance shown by the employee?", options: ["The Disciplinary Authority for the post", "The Authority competent to create the post", "The leave sanctioning authority", "None of the above"], answer: "The Authority competent to create the post" },
+      { question: "A medal winning performance in sports events is to be awarded by which of the following?", options: ["Three increments", "Out-of-turn promotion", "Transfer to any place of choice", "All the above"], answer: "Out-of-turn promotion" },
+      { question: "Define the number of out-of-turn promotions to be allowed in the entire service career of a sportsperson for excellence in International/National sports events-", options: ["One", "Two", "Three", "Four"], answer: "Three" },
+      { question: "Define the number of increments that may be granted in the entire career of Referees/Umpires who excel at the International Level-", options: ["Two", "Three", "Four", "Five"], answer: "Five" },
+      { question: "What is 'excellence' according to orders on facilities and concessions to sportspersons?", options: ["Participating and achieving 1st, 2nd or 3rd position in the finals of sporting events of National / International importance when 3 or more individuals or teams participate", "Participating and achieving 1st position in the finals of a sporting event of National / International importance when 3 or less individuals or teams participate", "Both (a) and (b)", "Neither (a) nor (b)"], answer: "Both (a) and (b)" },
+      { question: "What is the time-limit within which a concerned Administrative Ministry / Department must consider a sportsperson for out-of-turn promotion?", options: ["One month from the date of occurrence of event", "Two months from the date of occurrence of event", "Three months from the date of occurrence of event", "There is no time-limit"], answer: "Three months from the date of occurrence of event" },
+      { question: "Name the travel concessions available to Central Government employees for participating in sporting events of National/International importance-", options: ["Travel by First class by train for events within India", "Economy class by air for international events held outside India", "DA under the rules as on tour for the periods, treating the same as on duty", "All the above"], answer: "All the above" },
+      { question: "Who are the members eligible to participate in the award scheme for giving innovative and workable suggestions that would lead to financial savings, improved efficiency and public satisfaction?", options: ["All Government employees", "Members of Public", "Consumer Organizations, Citizen Associations, etc.", "All the above"], answer: "All the above" },
+      { question: "Who will give the award under the award scheme for innovative and workable suggestions?", options: ["Department of Expenditure", "Department of Pensioners Welfare", "Department of Administrative Reforms and Public Grievances", "Department of Social Welfare"], answer: "Department of Administrative Reforms and Public Grievances" },
+      { question: "How many Central Government operational staff will be awarded for outstanding performance based on the total staff strength of the Department/Ministry. Match the following:-", options: ["(i)-3, (ii)-1, (iii)-2", "(i)-2, (ii)-3, (iii)-1", "(i)-1, (ii)-2, (iii)-3", "(i)-3, (ii)-2, (iii)-1"], answer: "(i)-3, (ii)-1, (iii)-2" }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    const totalQuestions = quizData.length;
+    let userAnswers = new Array(totalQuestions).fill(null);
+
+    const questionTextEl = document.getElementById('question-text');
+    const optionsContainerEl = document.getElementById('options-container');
+    const feedbackMessageEl = document.getElementById('feedback-message');
+    const scoreEl = document.getElementById('score');
+    const questionNumberEl = document.getElementById('question-number');
+    const totalQuestionsEl = document.getElementById('total-questions');
+    const progressBarEl = document.getElementById('progress-bar');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const nextBtnContainer = document.getElementById('next-btn-container');
+    const quizContainer = document.getElementById('quiz-container');
+    const questionArea = document.getElementById('question-area');
+    const resultScreen = document.getElementById('result-screen');
+    const finalScoreEl = document.getElementById('final-score');
+    const restartBtn = document.getElementById('restart-btn');
+    const resetScoreBtn = document.getElementById('reset-score-btn');
+    const jumpInput = document.getElementById('jump-input');
+    const jumpBtn = document.getElementById('jump-btn');
+    const quizHeader = document.getElementById('quiz-header');
+
+    function loadQuestion(index) {
+        // Clear previous question state
+        feedbackMessageEl.textContent = '';
+        nextBtnContainer.classList.add('hidden');
+        questionArea.classList.remove('fade-in');
+        
+        // Add fade-in effect for the new question
+        void questionArea.offsetWidth; // Trigger reflow
+        questionArea.classList.add('fade-in');
+
+        const questionData = quizData[index];
+        questionTextEl.innerHTML = `Q${index + 1}: ${questionData.question}`; // Use innerHTML to render potential formatting
+        optionsContainerEl.innerHTML = '';
+
+        const optionLetters = ['A', 'B', 'C', 'D'];
+        questionData.options.forEach((option, i) => {
+            const button = document.createElement('button');
+            button.innerHTML = `<span class="font-bold mr-2">${optionLetters[i]}.</span> ${option}`;
+            button.className = 'w-full text-left p-4 border border-gray-300 rounded-lg hover:bg-gray-100 hover:shadow-md transition-all duration-200';
+            button.addEventListener('click', () => selectAnswer(button, option, index));
+            optionsContainerEl.appendChild(button);
+        });
+
+        updateNavigation(index);
+        updateProgressBar();
+        
+        // If the user has already answered this question, show the result
+        if(userAnswers[index] !== null) {
+            showPreviousAnswer(index);
+        }
+    }
+
+    function selectAnswer(button, selectedOption, index) {
+        const questionData = quizData[index];
+        const isCorrect = selectedOption === questionData.answer;
+        
+        userAnswers[index] = { selected: selectedOption, correct: isCorrect };
+
+        Array.from(optionsContainerEl.children).forEach(btn => {
+            btn.disabled = true;
+            const optionText = btn.textContent.substring(3); // Remove 'A. ', 'B. ', etc.
+            if (optionText === questionData.answer) {
+                btn.classList.remove('hover:bg-gray-100');
+                btn.classList.add('bg-green-500', 'text-white', 'border-green-500');
+            }
+        });
+
+        if (isCorrect) {
+            score++;
+            feedbackMessageEl.textContent = 'Correct!';
+            feedbackMessageEl.className = 'mt-4 text-center font-medium h-6 text-green-600';
+            button.classList.remove('bg-green-500', 'text-white');
+            button.classList.add('bg-green-500', 'text-white', 'border-green-500');
+        } else {
+            const correctLetter = quizData[index].options.findIndex(opt => opt === quizData[index].answer);
+            const letter = ['A', 'B', 'C', 'D'][correctLetter];
+            feedbackMessageEl.innerHTML = `Wrong! The correct answer is <span class="font-bold">${letter}: ${questionData.answer}</span>`;
+            feedbackMessageEl.className = 'mt-4 text-center font-medium h-6 text-red-600';
+            button.classList.remove('hover:bg-gray-100');
+            button.classList.add('bg-red-500', 'text-white', 'border-red-500');
+        }
+
+        scoreEl.textContent = score;
+        nextBtnContainer.classList.remove('hidden');
+    }
+    
+    function showPreviousAnswer(index) {
+        const { selected, correct } = userAnswers[index];
+        const questionData = quizData[index];
+        
+        Array.from(optionsContainerEl.children).forEach(btn => {
+            btn.disabled = true;
+            const optionText = btn.textContent.substring(3);
+            
+            if (optionText === questionData.answer) {
+                btn.classList.add('bg-green-500', 'text-white', 'border-green-500');
+            }
+            if (optionText === selected && !correct) {
+                btn.classList.add('bg-red-500', 'text-white', 'border-red-500');
+            }
+        });
+
+        if (correct) {
+            feedbackMessageEl.textContent = 'Correct!';
+            feedbackMessageEl.className = 'mt-4 text-center font-medium h-6 text-green-600';
+        } else {
+            const correctLetter = quizData[index].options.findIndex(opt => opt === quizData[index].answer);
+            const letter = ['A', 'B', 'C', 'D'][correctLetter];
+            feedbackMessageEl.innerHTML = `Wrong! The correct answer is <span class="font-bold">${letter}: ${questionData.answer}</span>`;
+            feedbackMessageEl.className = 'mt-4 text-center font-medium h-6 text-red-600';
+        }
+        nextBtnContainer.classList.remove('hidden');
+    }
+
+
+    function updateNavigation(index) {
+        questionNumberEl.textContent = index + 1;
+        prevBtn.disabled = index === 0;
+        if (index === totalQuestions - 1) {
+            nextBtn.textContent = 'Finish';
+        } else {
+            nextBtn.textContent = 'Next →';
+        }
+    }
+
+    function updateProgressBar() {
+        const progress = ((currentQuestionIndex + 1) / totalQuestions) * 100;
+        progressBarEl.style.width = `${progress}%`;
+    }
+
+    function showResults() {
+        quizHeader.classList.add('hidden');
+        questionArea.classList.add('hidden');
+        resultScreen.classList.remove('hidden');
+        resultScreen.classList.add('fade-in');
+        finalScoreEl.querySelector('span').textContent = `${score} / ${totalQuestions}`;
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        userAnswers.fill(null);
+        scoreEl.textContent = '0';
+        resultScreen.classList.add('hidden');
+        questionArea.classList.remove('hidden');
+        quizHeader.classList.remove('hidden');
+        loadQuestion(currentQuestionIndex);
+    }
+
+    prevBtn.addEventListener('click', () => {
+        if (currentQuestionIndex > 0) {
+            currentQuestionIndex--;
+            loadQuestion(currentQuestionIndex);
+        }
+    });
+
+    nextBtn.addEventListener('click', () => {
+        if (currentQuestionIndex < totalQuestions - 1) {
+            currentQuestionIndex++;
+            loadQuestion(currentQuestionIndex);
+        } else {
+            showResults();
+        }
+    });
+    
+    resetScoreBtn.addEventListener('click', () => {
+        score = 0;
+        scoreEl.textContent = '0';
+        // We can also reset the userAnswers array if we want a full score reset
+        // For now, it just resets the displayed score as per requirement.
+    });
+    
+    jumpBtn.addEventListener('click', () => {
+        const questionNum = parseInt(jumpInput.value);
+        if (questionNum >= 1 && questionNum <= totalQuestions) {
+            currentQuestionIndex = questionNum - 1;
+            loadQuestion(currentQuestionIndex);
+        } else {
+            alert('Please enter a valid question number between 1 and ' + totalQuestions);
+        }
+        jumpInput.value = '';
+    });
+
+    jumpInput.addEventListener('keyup', (event) => {
+        if (event.key === 'Enter') {
+            jumpBtn.click();
+        }
+    });
+
+    restartBtn.addEventListener('click', restartQuiz);
+
+    // Initial Load
+    totalQuestionsEl.textContent = totalQuestions;
+    document.getElementById('quiz-subtitle').textContent = `Complete ${totalQuestions} Questions - Exam Preparation Tool`;
+    loadQuestion(currentQuestionIndex);
+});
+</script>
+</body>
+</html>
